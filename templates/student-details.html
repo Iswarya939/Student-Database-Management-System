@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Details - Student Management System</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* --- CSS RESET & GLOBAL VARIABLES --- */
+    :root {
+      --bg-color: #f4f6fb;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+      --sidebar-active-bg: #2563eb;
+      --primary: #2563eb;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- SIDEBAR STYLE --- */
+    .sidebar {
+      width: 260px;
+      background-color: var(--sidebar-bg);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      list-style: none;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-links li a {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      gap: 12px;
+    }
+
+    .nav-links li a i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-links li.active a {
+      background-color: var(--sidebar-active-bg);
+      color: #ffffff;
+    }
+
+    .nav-links li a:hover:not(.active a) {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+
+    /* --- MAIN CONTENT LAYOUT --- */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      height: 70px;
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-profile .avatar-chip {
+      background-color: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .user-profile img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* CONTENT BODY */
+    .container {
+      padding: 30px;
+      flex-grow: 1;
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+    }
+
+    /* --- TWO-COLUMN DETAILS GRID --- */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    /* LEFT: PROFILE CARD */
+    .profile-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      padding: 30px;
+      text-align: center;
+    }
+
+    .avatar-large {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background-color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 3rem;
+      color: var(--text-muted);
+      border: 3px solid #cbd5e1;
+    }
+
+    .profile-info {
+      text-align: left;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-row {
+      display: flex;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .info-label {
+      width: 120px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .info-value {
+      color: var(--text-dark);
+      font-weight: 500;
+      flex-grow: 1;
+    }
+
+    /* RIGHT: SUBJECTS & MARKS CARD */
+    .marks-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      padding: 30px;
+    }
+
+    .marks-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      padding: 12px 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border-color);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-dark);
+    }
+
+    tr.highlight-row td {
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+      background-color: #f8fafc;
+    }
+
+    tr.highlight-row:last-child td {
+      border-bottom: none;
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 900px) {
+      .details-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR CONTAINER -->
+  <aside class="sidebar">
+    <div class="brand">
+       Student Management System
+    </div>
+    <ul class="nav-links">
+      <li>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      </li>
+      <li class="active">
+        <a href="students.html"><i class="fa-solid fa-user-graduate"></i> Students</a>
+      </li>
+      <li>
+        <a href="faculty.html"><i class="fa-solid fa-chalkboard-user"></i> Faculty</a>
+      </li>
+      <li>
+        <a href="courses.html"><i class="fa-solid fa-book"></i> Courses</a>
+      </li>
+      <li>
+        <a href="attendance.html"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      </li>
+      <li>
+        <a href="marks.html"><i class="fa-solid fa-pen-to-square"></i> Marks</a>
+      </li>
+      <li>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+      </li>
+      <li style="margin-top: auto;">
+        <a href="index.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN WINDOW -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="toggle-btn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="user-profile">
+        <span class="avatar-chip">
+          Admin <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&h=80" alt="Admin Avatar">
+        </span>
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="container">
+      <h1 class="page-title">Student Details</h1>
+
+      <!-- PROFILE & SCORES PANEL -->
+      <div class="details-grid">
+        
+        <!-- LEFT COLUMN: Profile Card Details -->
+        <div class="profile-card">
+          <div class="avatar-large">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          
+          <div class="profile-info">
+            <div class="info-row">
+              <span class="info-label">ID :</span>
+              <span class="info-value" id="dispId">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Name :</span>
+              <span class="info-value" id="dispName">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Email :</span>
+              <span class="info-value" id="dispEmail">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Department :</span>
+              <span class="info-value" id="dispDept">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Year :</span>
+              <span class="info-value" id="dispYear">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Phone :</span>
+              <span class="info-value" id="dispPhone">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Date of Birth :</span>
+              <span class="info-value" id="dispDob">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Address :</span>
+              <span class="info-value" id="dispAddress">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Subjects & Academic Scores Card -->
+        <div class="marks-card">
+          <h3>Subjects & Marks</h3>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 70%">Subject</th>
+                <th style="width: 30%">Marks</th>
+              </tr>
+            </thead>
+            <tbody id="marksTableBody">
+              <!-- Loaded Dynamically via script -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- BUSINESS LOGIC: GET URL PARAMS & AGGREGATE SCORES -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Get Student ID from URL search parameter
+      const params = new URLSearchParams(window.location.search);
+      let studentId = params.get('id');
+
+      // Fallback fallback to 101 (John Doe) if none specified directly
+      if(!studentId) {
+        studentId = "101";
+      }
+
+      // 2. Fetch records from storage
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      const marksRecords = JSON.parse(localStorage.getItem('marks_records')) || [];
+
+      // Find selected student details
+      let student = students.find(s => s.id === studentId);
+
+      // If student profile not found, fallback with simulated structure matching references
+      if (!student) {
+        student = {
+          id: "101",
+          name: "John Doe",
+          email: "john@example.com",
+          department: "CSE",
+          year: "4",
+          phone: "1234567890",
+          dob: "15-02-2002",
+          address: "123, ABC Street, Chennai"
+        };
+      }
+
+      // Populate left card elements
+      document.getElementById('dispId').textContent = student.id;
+      document.getElementById('dispName').textContent = student.name;
+      document.getElementById('dispEmail').textContent = student.email;
+      document.getElementById('dispDept').textContent = student.department;
+      document.getElementById('dispYear').textContent = student.year;
+      document.getElementById('dispPhone').textContent = student.phone || '1234567890';
+      document.getElementById('dispDob').textContent = student.dob || '15-02-2002';
+      document.getElementById('dispAddress').textContent = student.address || '123, ABC Street, Chennai';
+
+      // 3. Filter student matching performance marks
+      let studentMarks = marksRecords.filter(m => m.studentId === studentId);
+
+      // If no performance marks entered, fill standard matching Mockup #9
+      if (studentMarks.length === 0) {
+        studentMarks = [
+          { subject: "Data Structures", marks: 95 },
+          { subject: "Database Systems", marks: 92 },
+          { subject: "Operating Systems", marks: 89 },
+          { subject: "Computer Networks", marks: 90 },
+          { subject: "Python Programming", marks: 93 }
+        ];
+      }
+
+      const tableBody = document.getElementById('marksTableBody');
+      let total = 0;
+
+      // Populate table rows dynamically
+      studentMarks.forEach(record => {
+        total += record.marks;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${record.subject}</td>
+          <td><strong>${record.marks}</strong></td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      // Calculate percentage dynamically based on subjects loaded
+      const maxPossibleMarks = studentMarks.length * 100;
+      const percentage = maxPossibleMarks > 0 ? ((total / maxPossibleMarks) * 100).toFixed(2) : 0;
+
+      // Append Total row
+      const totalRow = document.createElement('tr');
+      totalRow.className = 'highlight-row';
+      totalRow.innerHTML = `
+        <td><strong>Total</strong></td>
+        <td><strong>${total}</strong></td>
+      `;
+      tableBody.appendChild(totalRow);
+
+      // Append Percentage row
+      const percentageRow = document.createElement('tr');
+      percentageRow.className = 'highlight-row';
+      percentageRow.innerHTML = `
+        <td><strong>Percentage</strong></td>
+        <td><strong>${percentage}%</strong></td>
+      `;
+      tableBody.appendChild(percentageRow);
+    });
+  </script>
+</body>
+</html>

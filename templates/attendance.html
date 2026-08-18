@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mark Attendance - Student Management System</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* --- CSS RESET & GLOBAL VARIABLES --- */
+    :root {
+      --bg-color: #f4f6fb;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+      --sidebar-active-bg: #2563eb;
+      --primary: #2563eb;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      
+      --success: #22c55e;
+      --danger: #ef4444;
+      
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- SIDEBAR STYLE --- */
+    .sidebar {
+      width: 260px;
+      background-color: var(--sidebar-bg);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      list-style: none;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-links li a {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      gap: 12px;
+    }
+
+    .nav-links li a i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-links li.active a {
+      background-color: var(--sidebar-active-bg);
+      color: #ffffff;
+    }
+
+    .nav-links li a:hover:not(.active a) {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+
+    /* --- MAIN CONTENT LAYOUT --- */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      height: 70px;
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-profile .avatar-chip {
+      background-color: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .user-profile img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* CONTENT BODY */
+    .container {
+      padding: 30px;
+      flex-grow: 1;
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+    }
+
+    /* --- SELECTION CONTROLS PANEL --- */
+    .filter-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 20px;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .form-group select, .form-group input {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      outline: none;
+      background-color: #ffffff;
+      width: 100%;
+    }
+
+    .form-group select:focus, .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    /* ACTION BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background-color: #16a34a;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    /* --- ATTENDANCE TABLE CARD --- */
+    .table-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background-color: #f8fafc;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    th {
+      padding: 14px 20px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-dark);
+      vertical-align: middle;
+    }
+
+    tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* STATUS RADIO BUTTON LAYOUT */
+    .status-options {
+      display: flex;
+      gap: 24px;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .radio-label input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* FOOTER SAVE BAR */
+    .table-footer-actions {
+      padding: 20px;
+      display: flex;
+      gap: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+      .filter-grid {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+      .btn-load {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR CONTAINER -->
+  <aside class="sidebar">
+    <div class="brand">
+       Student Management System
+    </div>
+    <ul class="nav-links">
+      <li>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      </li>
+      <li>
+        <a href="students.html"><i class="fa-solid fa-user-graduate"></i> Students</a>
+      </li>
+      <li>
+        <a href="faculty.html"><i class="fa-solid fa-chalkboard-user"></i> Faculty</a>
+      </li>
+      <li>
+        <a href="courses.html"><i class="fa-solid fa-book"></i> Courses</a>
+      </li>
+      <li class="active">
+        <a href="attendance.html"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      </li>
+      <li>
+        <a href="marks.html"><i class="fa-solid fa-pen-to-square"></i> Marks</a>
+      </li>
+      <li>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+      </li>
+      <li style="margin-top: auto;">
+        <a href="index.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN WINDOW -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="toggle-btn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="user-profile">
+        <span class="avatar-chip">
+          Admin <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&h=80" alt="Admin Avatar">
+        </span>
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="container">
+      <h1 class="page-title">Mark Attendance</h1>
+
+      <!-- CONTROLS & SELECTION PANEL -->
+      <div class="filter-card">
+        <div class="filter-grid">
+          
+          <div class="form-group">
+            <label for="courseSelect">Select Course</label>
+            <select id="courseSelect">
+              <option value="Data Structures">Data Structures</option>
+              <option value="Database Systems">Database Systems</option>
+              <option value="Operating Systems">Operating Systems</option>
+              <option value="Computer Networks">Computer Networks</option>
+              <option value="Python Programming">Python Programming</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="dateSelect">Select Date</label>
+            <input type="date" id="dateSelect">
+          </div>
+
+          <button class="btn btn-success btn-load" id="btnLoadStudents">Load Students</button>
+
+        </div>
+      </div>
+
+      <!-- ATTENDANCE TABLE CARD -->
+      <div class="table-card" id="attendanceTableContainer" style="display: none;">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 15%">ID</th>
+                <th style="width: 45%">Name</th>
+                <th style="width: 40%">Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody">
+              <!-- Loaded Dynamically via script -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ACTION FOOTER BAR -->
+        <div class="table-footer-actions">
+          <button class="btn btn-success" id="btnSaveAttendance">Save Attendance</button>
+          <button class="btn btn-danger" id="btnResetAttendance">Reset</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BUSINESS LOGIC: POPULATE, INTERACT & STORE ATTENDANCE STATE -->
+  <script>
+    // Set system default date to today automatically
+    document.getElementById('dateSelect').valueAsDate = new Date();
+
+    const btnLoad = document.getElementById('btnLoadStudents');
+    const btnSave = document.getElementById('btnSaveAttendance');
+    const btnReset = document.getElementById('btnResetAttendance');
+    const tableContainer = document.getElementById('attendanceTableContainer');
+    const tableBody = document.getElementById('attendanceTableBody');
+
+    // Default setup students data backup if localStorage empty
+    const defaultStudents = [
+      { id: "101", name: "John Doe", department: "CSE", year: "4", email: "john@example.com" },
+      { id: "102", name: "Jane Smith", department: "ECE", year: "3", email: "jane@example.com" },
+      { id: "103", name: "Mike Johnson", department: "ME", year: "4", email: "mike@example.com" },
+      { id: "104", name: "Emily Davis", department: "CSE", year: "2", email: "emily@example.com" },
+      { id: "105", name: "William Brown", department: "EEE", year: "3", email: "william@example.com" }
+    ];
+
+    if (!localStorage.getItem('students')) {
+      localStorage.setItem('students', JSON.stringify(defaultStudents));
+    }
+
+    // 1. Load Students into Attendance List based on Current Selection
+    btnLoad.addEventListener('click', () => {
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      const course = document.getElementById('courseSelect').value;
+      const date = document.getElementById('dateSelect').value;
+
+      if (!date) {
+        alert("Please select a date before loading students.");
+        return;
+      }
+
+      tableBody.innerHTML = ''; // Reset current rows
+
+      // Check if attendance already exists for this course and date combinations
+      const allAttendance = JSON.parse(localStorage.getItem('attendance_records')) || [];
+      const savedRecord = allAttendance.find(record => record.course === course && record.date === date);
+
+      students.forEach(student => {
+        const row = document.createElement('tr');
+        
+        // Match status if record already saved, default to "Present"
+        let status = "Present";
+        if (savedRecord && savedRecord.studentsList[student.id]) {
+          status = savedRecord.studentsList[student.id];
+        }
+
+        row.innerHTML = `
+          <td><strong>${student.id}</strong></td>
+          <td>${student.name}</td>
+          <td>
+            <div class="status-options">
+              <label class="radio-label">
+                <input type="radio" name="status-${student.id}" value="Present" ${status === "Present" ? 'checked' : ''}>
+                Present
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="status-${student.id}" value="Absent" ${status === "Absent" ? 'checked' : ''}>
+                Absent
+              </label>
+            </div>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      // Slide in / Display current container card smoothly
+      tableContainer.style.display = 'block';
+    });
+
+    // 2. Save Attendance Selection
+    btnSave.addEventListener('click', () => {
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      const course = document.getElementById('courseSelect').value;
+      const date = document.getElementById('dateSelect').value;
+
+      const studentsListStatus = {};
+      students.forEach(student => {
+        const selectedRadio = document.querySelector(`input[name="status-${student.id}"]:checked`);
+        studentsListStatus[student.id] = selectedRadio ? selectedRadio.value : "Present";
+      });
+
+      let allAttendance = JSON.parse(localStorage.getItem('attendance_records')) || [];
+
+      // Remove existing matching record to prevent duplicates
+      allAttendance = allAttendance.filter(record => !(record.course === course && record.date === date));
+
+      // Append new state record
+      allAttendance.push({
+        course: course,
+        date: date,
+        studentsList: studentsListStatus
+      });
+
+      localStorage.setItem('attendance_records', JSON.stringify(allAttendance));
+      alert(`Attendance for ${course} on ${date} saved successfully!`);
+    });
+
+    // 3. Reset all Radio Options
+    btnReset.addEventListener('click', () => {
+      const radioInputs = document.querySelectorAll('input[type="radio"]');
+      radioInputs.forEach(radio => {
+        if (radio.value === 'Present') {
+          radio.checked = true;
+        } else {
+          radio.checked = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

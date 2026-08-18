@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Student - Student Management System</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* --- CSS RESET & GLOBAL VARIABLES --- */
+    :root {
+      --bg-color: #f4f6fb;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+      --sidebar-active-bg: #2563eb;
+      --primary: #2563eb;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --success: #22c55e;
+      
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- SIDEBAR STYLE --- */
+    .sidebar {
+      width: 260px;
+      background-color: var(--sidebar-bg);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      list-style: none;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-links li a {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      gap: 12px;
+    }
+
+    .nav-links li a i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-links li.active a {
+      background-color: var(--sidebar-active-bg);
+      color: #ffffff;
+    }
+
+    .nav-links li a:hover:not(.active a) {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+
+    /* --- MAIN CONTENT LAYOUT --- */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      height: 70px;
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-profile .avatar-chip {
+      background-color: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .user-profile img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* CONTENT BODY */
+    .container {
+      padding: 30px;
+      flex-grow: 1;
+      max-width: 850px; /* Aligns with the streamlined layout form card */
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+    }
+
+    /* --- FORM CARD STYLING --- */
+    .form-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      padding: 30px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    /* Full width row adjustment for dynamic scaling */
+    .full-width {
+      grid-column: span 2;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .form-group input, .form-group select {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      outline: none;
+      background-color: #ffffff;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--primary);
+    }
+
+    .form-group input::placeholder {
+      color: #94a3b8;
+    }
+
+    /* SUBMIT ACTION BUTTON */
+    .form-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .btn-save {
+      background-color: var(--success);
+      color: #ffffff;
+      padding: 12px 30px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-save:hover {
+      background-color: #16a34a;
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .full-width {
+        grid-column: span 1;
+      }
+      .container {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR CONTAINER -->
+  <aside class="sidebar">
+    <div class="brand">
+       Student Management System
+    </div>
+    <ul class="nav-links">
+      <li>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      </li>
+      <li class="active">
+        <a href="students.html"><i class="fa-solid fa-user-graduate"></i> Students</a>
+      </li>
+      <li>
+        <a href="faculty.html"><i class="fa-solid fa-chalkboard-user"></i> Faculty</a>
+      </li>
+      <li>
+        <a href="courses.html"><i class="fa-solid fa-book"></i> Courses</a>
+      </li>
+      <li>
+        <a href="attendance.html"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      </li>
+      <li>
+        <a href="marks.html"><i class="fa-solid fa-pen-to-square"></i> Marks</a>
+      </li>
+      <li>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+      </li>
+      <li style="margin-top: auto;">
+        <a href="index.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN WINDOW -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="toggle-btn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="user-profile">
+        <span class="avatar-chip">
+          Admin <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&h=80" alt="Admin Avatar">
+        </span>
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="container">
+      <h1 class="page-title">Add Student</h1>
+
+      <!-- INPUT FORM CARD -->
+      <div class="form-card">
+        <form id="addStudentForm">
+          <div class="form-grid">
+            
+            <!-- Name Field -->
+            <div class="form-group full-width">
+              <label for="studentName">Name</label>
+              <input type="text" id="studentName" placeholder="Enter full name" required>
+            </div>
+
+            <!-- Email Field -->
+            <div class="form-group full-width">
+              <label for="studentEmail">Email</label>
+              <input type="email" id="studentEmail" placeholder="Enter email" required>
+            </div>
+
+            <!-- Department Dropdown Selection -->
+            <div class="form-group">
+              <label for="studentDept">Department</label>
+              <select id="studentDept" required>
+                <option value="" disabled selected>Select Department</option>
+                <option value="CSE">CSE (Computer Science)</option>
+                <option value="ECE">ECE (Electronics & Comm)</option>
+                <option value="EEE">EEE (Electrical & Electronics)</option>
+                <option value="ME">ME (Mechanical Eng)</option>
+              </select>
+            </div>
+
+            <!-- Year Dropdown Selection -->
+            <div class="form-group">
+              <label for="studentYear">Year</label>
+              <select id="studentYear" required>
+                <option value="" disabled selected>Select Year</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+              </select>
+            </div>
+
+            <!-- Date of Birth Field -->
+            <div class="form-group">
+              <label for="studentDOB">Date of Birth</label>
+              <input type="date" id="studentDOB" required>
+            </div>
+
+            <!-- Phone Number Field -->
+            <div class="form-group">
+              <label for="studentPhone">Phone</label>
+              <input type="tel" id="studentPhone" placeholder="Enter phone number" required>
+            </div>
+
+          </div>
+
+          <!-- Save Trigger Action -->
+          <div class="form-actions">
+            <button type="submit" class="btn-save">Save Student</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BUSINESS LOGIC: CAPTURE AND SAVE VIA LOCALSTORAGE -->
+  <script>
+    document.getElementById('addStudentForm').addEventListener('submit', function(e) {
+      e.preventDefault(); // Stop default browser refresh
+
+      // Grab inputs values
+      const name = document.getElementById('studentName').value;
+      const email = document.getElementById('studentEmail').value;
+      const department = document.getElementById('studentDept').value;
+      const year = document.getElementById('studentYear').value;
+      const dob = document.getElementById('studentDOB').value;
+      const phone = document.getElementById('studentPhone').value;
+
+      // Pull current system list array out of localStorage
+      let students = JSON.parse(localStorage.getItem('students')) || [];
+
+      // Calculate sequential dynamic ID increments based on existing IDs
+      let nextId = "101";
+      if(students.length > 0) {
+        const structuralIds = students.map(s => parseInt(s.id)).filter(id => !isNaN(id));
+        if(structuralIds.length > 0) {
+          nextId = (Math.max(...structuralIds) + 1).toString();
+        }
+      }
+
+      // Format custom new object payload matching exact dataset schema
+      const newStudent = {
+        id: nextId,
+        name: name,
+        department: department,
+        year: year,
+        email: email,
+        dob: dob,
+        phone: phone
+      };
+
+      // Push into existing stack array, update target local keys
+      students.push(newStudent);
+      localStorage.setItem('students', JSON.stringify(students));
+
+      // Quick visual toast completion log alert & route transfer
+      alert(`Student successfully created! Generated ID: ${nextId}`);
+      window.location.href = 'students.html'; 
+    });
+  </script>
+</body>
+</html>

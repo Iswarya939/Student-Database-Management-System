@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Student Management System</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* --- CSS RESET & GLOBAL VARIABLES --- */
+    :root {
+      --bg-color: #f4f6fb;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+      --sidebar-active-bg: #2563eb;
+      --primary: #2563eb;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- SIDEBAR STYLE --- */
+    .sidebar {
+      width: 260px;
+      background-color: var(--sidebar-bg);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      list-style: none;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-links li a {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      gap: 12px;
+    }
+
+    .nav-links li a i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-links li.active a {
+      background-color: var(--sidebar-active-bg);
+      color: #ffffff;
+    }
+
+    .nav-links li a:hover:not(.active a) {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+
+    /* --- MAIN CONTENT LAYOUT --- */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      height: 70px;
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-profile .avatar-chip {
+      background-color: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .user-profile img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* CONTENT BODY */
+    .container {
+      padding: 30px;
+      flex-grow: 1;
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+    }
+
+    /* --- DASHBOARD STAT CARDS --- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      border-radius: 10px;
+      padding: 24px;
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card h3 {
+      font-size: 0.95rem;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .stat-card .value {
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+
+    .stat-card .link {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Gradients matching Mockup #3 */
+    .bg-blue { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+    .bg-green { background: linear-gradient(135deg, #16a34a, #4ade80); }
+    .bg-purple { background: linear-gradient(135deg, #9333ea, #c084fc); }
+    .bg-orange { background: linear-gradient(135deg, #ea580c, #fb923c); }
+
+    /* --- WIDGETS GRID (Chart & Activities) --- */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .widget-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+    }
+
+    .widget-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 20px;
+    }
+
+    /* SVG CHART STYLING */
+    .chart-container {
+      width: 100%;
+      height: 250px;
+      position: relative;
+    }
+    
+    .chart-y-axis {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding-bottom: 25px; /* offset for x-axis */
+    }
+
+    .chart-x-axis {
+      position: absolute;
+      bottom: 0;
+      left: 30px;
+      width: calc(100% - 30px);
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .chart-area {
+      position: absolute;
+      left: 30px;
+      top: 10px;
+      width: calc(100% - 30px);
+      height: calc(100% - 35px);
+      border-bottom: 1px solid var(--border-color);
+      border-left: 1px solid var(--border-color);
+    }
+
+    /* RECENT ACTIVITIES FEED */
+    .activity-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .activity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 0.9rem;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .activity-text {
+      color: var(--text-dark);
+      font-weight: 500;
+      padding-right: 15px;
+    }
+
+    .activity-time {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .widgets-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR CONTAINER -->
+  <aside class="sidebar">
+    <div class="brand">
+       Student Management System
+    </div>
+    <ul class="nav-links">
+      <li class="active">
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      </li>
+      <li>
+        <a href="students.html"><i class="fa-solid fa-user-graduate"></i> Students</a>
+      </li>
+      <li>
+        <a href="faculty.html"><i class="fa-solid fa-chalkboard-user"></i> Faculty</a>
+      </li>
+      <li>
+        <a href="courses.html"><i class="fa-solid fa-book"></i> Courses</a>
+      </li>
+      <li>
+        <a href="attendance.html"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      </li>
+      <li>
+        <a href="marks.html"><i class="fa-solid fa-pen-to-square"></i> Marks</a>
+      </li>
+      <li>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+      </li>
+      <li style="margin-top: auto;">
+        <a href="index.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN WINDOW -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="toggle-btn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="user-profile">
+        <span class="avatar-chip">
+          Admin <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&h=80" alt="Admin Avatar">
+        </span>
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="container">
+      <h1 class="page-title">Dashboard</h1>
+
+      <!-- STATS GRID -->
+      <div class="stats-grid">
+        <div class="stat-card bg-blue">
+          <h3>Total Students</h3>
+          <div class="value" id="statTotalStudents">120</div>
+          <a href="students.html" class="link">View Details <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="stat-card bg-green">
+          <h3>Total Faculty</h3>
+          <div class="value">15</div>
+          <a href="faculty.html" class="link">View Details <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="stat-card bg-purple">
+          <h3>Total Courses</h3>
+          <div class="value">10</div>
+          <a href="courses.html" class="link">View Details <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="stat-card bg-orange">
+          <h3>Attendance Today</h3>
+          <div class="value">85%</div>
+          <a href="attendance.html" class="link">View Details <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <!-- WIDGETS GRID -->
+      <div class="widgets-grid">
+        
+        <!-- ATTENDANCE OVERVIEW CHART -->
+        <div class="widget-card">
+          <h2 class="widget-title">Attendance Overview</h2>
+          <div class="chart-container">
+            <div class="chart-y-axis">
+              <span>100</span>
+              <span>75</span>
+              <span>50</span>
+              <span>25</span>
+              <span>0</span>
+            </div>
+            
+            <!-- Vanilla SVG Chart perfectly mimicking the mockup -->
+            <svg class="chart-area" viewBox="0 0 500 200" preserveAspectRatio="none">
+              <!-- Grid lines -->
+              <line x1="0" y1="50" x2="500" y2="50" stroke="#f1f5f9" stroke-width="1" />
+              <line x1="0" y1="100" x2="500" y2="100" stroke="#f1f5f9" stroke-width="1" />
+              <line x1="0" y1="150" x2="500" y2="150" stroke="#f1f5f9" stroke-width="1" />
+              
+              <!-- Data line -->
+              <polyline points="0,150 83,100 166,120 250,80 333,90 416,140 500,70" fill="none" stroke="#2563eb" stroke-width="3" />
+              
+              <!-- Data points -->
+              <circle cx="0" cy="150" r="4" fill="#2563eb" />
+              <circle cx="83" cy="100" r="4" fill="#2563eb" />
+              <circle cx="166" cy="120" r="4" fill="#2563eb" />
+              <circle cx="250" cy="80" r="4" fill="#2563eb" />
+              <circle cx="333" cy="90" r="4" fill="#2563eb" />
+              <circle cx="416" cy="140" r="4" fill="#2563eb" />
+              <circle cx="500" cy="70" r="4" fill="#2563eb" />
+            </svg>
+
+            <div class="chart-x-axis">
+              <span>Mon</span>
+              <span>Tue</span>
+              <span>Wed</span>
+              <span>Thu</span>
+              <span>Fri</span>
+              <span>Sat</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT ACTIVITIES -->
+        <div class="widget-card">
+          <h2 class="widget-title">Recent Activities</h2>
+          <ul class="activity-list" id="activityFeed">
+            <li class="activity-item">
+              <span class="activity-text">New student John Doe added</span>
+              <span class="activity-time">2 min ago</span>
+            </li>
+            <li class="activity-item">
+              <span class="activity-text">Attendance marked for CSE 4th Year</span>
+              <span class="activity-time">1 hour ago</span>
+            </li>
+            <li class="activity-item">
+              <span class="activity-text">Marks updated for Python</span>
+              <span class="activity-time">3 hours ago</span>
+            </li>
+            <li class="activity-item">
+              <span class="activity-text">New faculty Mike Johnson added</span>
+              <span class="activity-time">1 day ago</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // DYNAMIC WIRING: Read Total Students from localStorage
+    document.addEventListener('DOMContentLoaded', () => {
+      const students = JSON.parse(localStorage.getItem('students'));
+      if (students && students.length > 0) {
+        document.getElementById('statTotalStudents').textContent = students.length;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<style>
+  :root{
+    --navy-900:#0b1120;
+    --navy-800:#0f172a;
+    --blue-600:#2563eb;
+    --blue-500:#3b82f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;}
+  a{text-decoration:none;color:inherit;}
+
+  /* ---------- Top Navbar ---------- */
+  .public-nav{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--navy-800);
+    padding:18px 48px;
+  }
+  .public-nav .brand{color:#fff;font-size:20px;font-weight:700;letter-spacing:.3px;}
+  .public-nav .nav-links{display:flex;align-items:center;gap:34px;}
+  .public-nav .nav-links a.nav-item{color:#cfd6e4;font-size:15px;font-weight:500;transition:color .15s;}
+  .public-nav .nav-links a.nav-item:hover{color:#fff;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:10px 24px;border-radius:6px;font-weight:600;font-size:14px;
+    transition:transform .12s ease, box-shadow .12s ease, background .15s;
+    border:none;cursor:pointer;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn-primary{background:var(--blue-600);color:#fff;}
+  .btn-primary:hover{background:var(--blue-500);box-shadow:0 8px 20px rgba(37,99,235,.4);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:560px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    color:#fff;
+    overflow:hidden;
+    background:linear-gradient(180deg,#7fb3e0 0%,#a9cbe8 35%,#cfe1f0 60%,#e9f1f8 100%);
+  }
+  /* soft clouds */
+  .cloud{position:absolute;background:#fff;border-radius:50%;opacity:.75;filter:blur(1px);}
+
+  /* campus building illustration, drawn purely in CSS shapes */
+  .campus{
+    position:absolute;bottom:0;left:0;right:0;height:260px;z-index:1;
+  }
+  .campus svg{width:100%;height:100%;display:block;}
+
+  /* dark overlay so text is readable, matching the reference image's gradient */
+  .hero-overlay{
+    position:absolute;inset:0;z-index:2;
+    background:linear-gradient(180deg, rgba(8,14,30,.35) 0%, rgba(8,14,30,.55) 45%, rgba(6,10,22,.82) 100%);
+  }
+
+  .hero-content{position:relative;z-index:3;max-width:760px;padding:0 20px;}
+  .hero-content h1{
+    font-size:44px;font-weight:800;line-height:1.28;
+    text-shadow:0 3px 18px rgba(0,0,0,.4);
+  }
+  .hero-content p{
+    margin-top:18px;font-size:17px;color:#e6ecf6;font-weight:400;line-height:1.6;
+    text-shadow:0 2px 10px rgba(0,0,0,.3);
+  }
+  .hero-content .btn{margin-top:30px;padding:14px 32px;font-size:15px;}
+
+  @media(max-width:640px){
+    .public-nav{padding:14px 20px;}
+    .public-nav .nav-links{gap:16px;}
+    .hero-content h1{font-size:30px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="public-nav">
+  <div class="brand">Student Management System</div>
+  <nav class="nav-links">
+    <a href="#" class="nav-item">Home</a>
+    <a href="#" class="nav-item">About</a>
+    <a href="#" class="nav-item">Contact</a>
+    <a href="#" class="btn btn-primary">Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+
+  <!-- clouds -->
+  <div class="cloud" style="width:110px;height:36px;top:40px;left:8%;"></div>
+  <div class="cloud" style="width:80px;height:26px;top:70px;left:22%;"></div>
+  <div class="cloud" style="width:130px;height:40px;top:55px;right:10%;"></div>
+  <div class="cloud" style="width:70px;height:24px;top:100px;right:26%;"></div>
+
+  <!-- campus building illustration -->
+  <div class="campus">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- distant tree line -->
+      <rect x="0" y="150" width="1440" height="110" fill="#3a4f66"/>
+      <!-- main building block -->
+      <rect x="420" y="60" width="600" height="200" fill="#2b3c53"/>
+      <!-- central dome/tower -->
+      <rect x="660" y="10" width="120" height="80" fill="#243349"/>
+      <polygon points="660,10 720,-30 780,10" fill="#1c2a3d"/>
+      <rect x="705" y="-10" width="30" height="20" fill="#1c2a3d"/>
+      <!-- side wings -->
+      <rect x="300" y="110" width="120" height="150" fill="#233248"/>
+      <rect x="1020" y="110" width="120" height="150" fill="#233248"/>
+      <!-- windows grid main block -->
+      <g fill="#f4c86a" opacity="0.85">
+        <rect x="450" y="90" width="18" height="26"/><rect x="480" y="90" width="18" height="26"/><rect x="510" y="90" width="18" height="26"/>
+        <rect x="560" y="90" width="18" height="26"/><rect x="590" y="90" width="18" height="26"/><rect x="620" y="90" width="18" height="26"/>
+        <rect x="780" y="90" width="18" height="26"/><rect x="810" y="90" width="18" height="26"/><rect x="840" y="90" width="18" height="26"/>
+        <rect x="880" y="90" width="18" height="26"/><rect x="910" y="90" width="18" height="26"/><rect x="940" y="90" width="18" height="26"/>
+        <rect x="450" y="140" width="18" height="26"/><rect x="480" y="140" width="18" height="26"/><rect x="510" y="140" width="18" height="26"/>
+        <rect x="560" y="140" width="18" height="26"/><rect x="590" y="140" width="18" height="26"/><rect x="620" y="140" width="18" height="26"/>
+        <rect x="780" y="140" width="18" height="26"/><rect x="810" y="140" width="18" height="26"/><rect x="840" y="140" width="18" height="26"/>
+        <rect x="880" y="140" width="18" height="26"/><rect x="910" y="140" width="18" height="26"/><rect x="940" y="140" width="18" height="26"/>
+        <rect x="450" y="190" width="18" height="26"/><rect x="480" y="190" width="18" height="26"/><rect x="510" y="190" width="18" height="26"/>
+        <rect x="560" y="190" width="18" height="26"/><rect x="590" y="190" width="18" height="26"/><rect x="620" y="190" width="18" height="26"/>
+        <rect x="780" y="190" width="18" height="26"/><rect x="810" y="190" width="18" height="26"/><rect x="840" y="190" width="18" height="26"/>
+        <rect x="880" y="190" width="18" height="26"/><rect x="910" y="190" width="18" height="26"/><rect x="940" y="190" width="18" height="26"/>
+      </g>
+      <!-- entrance -->
+      <rect x="680" y="180" width="80" height="80" fill="#1a2536"/>
+      <rect x="700" y="200" width="18" height="60" fill="#f4c86a" opacity="0.5"/>
+      <rect x="722" y="200" width="18" height="60" fill="#f4c86a" opacity="0.5"/>
+      <!-- side wing windows -->
+      <g fill="#f4c86a" opacity="0.7">
+        <rect x="320" y="130" width="16" height="22"/><rect x="350" y="130" width="16" height="22"/><rect x="380" y="130" width="16" height="22"/>
+        <rect x="320" y="170" width="16" height="22"/><rect x="350" y="170" width="16" height="22"/><rect x="380" y="170" width="16" height="22"/>
+        <rect x="1040" y="130" width="16" height="22"/><rect x="1070" y="130" width="16" height="22"/><rect x="1100" y="130" width="16" height="22"/>
+        <rect x="1040" y="170" width="16" height="22"/><rect x="1070" y="170" width="16" height="22"/><rect x="1100" y="170" width="16" height="22"/>
+      </g>
+      <!-- ground / lawn -->
+      <rect x="0" y="230" width="1440" height="30" fill="#3f7d4d"/>
+      <rect x="0" y="230" width="1440" height="6" fill="#4d9660"/>
+    </svg>
+  </div>
+
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <h1>Welcome to<br>Student Management System</h1>
+    <p>Manage Students, Courses, Faculty, Attendance and Marks Easily</p>
+    <a href="#" class="btn btn-primary">Get Started</a>
+  </div>
+
+</section>
+
+</body>
+</html>

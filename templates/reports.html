@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - Student Management System</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* --- CSS RESET & GLOBAL VARIABLES --- */
+    :root {
+      --bg-color: #f4f6fb;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+      --sidebar-active-bg: #2563eb;
+      --primary: #2563eb;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --success: #22c55e;
+      
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- SIDEBAR STYLE --- */
+    .sidebar {
+      width: 260px;
+      background-color: var(--sidebar-bg);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      list-style: none;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-links li a {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      gap: 12px;
+    }
+
+    .nav-links li a i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-links li.active a {
+      background-color: var(--sidebar-active-bg);
+      color: #ffffff;
+    }
+
+    .nav-links li a:hover:not(.active a) {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+
+    /* --- MAIN CONTENT LAYOUT --- */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      height: 70px;
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-profile .avatar-chip {
+      background-color: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .user-profile img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* CONTENT BODY */
+    .container {
+      padding: 30px;
+      flex-grow: 1;
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+    }
+
+    /* --- REPORT FILTERS PANEL --- */
+    .filter-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 20px;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .form-group select {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      outline: none;
+      background-color: #ffffff;
+      width: 100%;
+    }
+
+    .form-group select:focus {
+      border-color: var(--primary);
+    }
+
+    /* ACTION BUTTON */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* --- REPORT VIEW CARD --- */
+    .report-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .report-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: #f8fafc;
+    }
+
+    .report-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background-color: #ffffff;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    th {
+      padding: 14px 20px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-dark);
+      vertical-align: middle;
+    }
+
+    tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .badge-rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    /* Styling first places */
+    .rank-1 { background-color: #fef3c7; color: #d97706; }
+    .rank-2 { background-color: #e2e8f0; color: #475569; }
+    .rank-3 { background-color: #ffedd5; color: #ea580c; }
+    .rank-other { background-color: #f1f5f9; color: #64748b; }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+      .filter-grid {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+      .btn-generate {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR CONTAINER -->
+  <aside class="sidebar">
+    <div class="brand">
+       Student Management System
+    </div>
+    <ul class="nav-links">
+      <li>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+      </li>
+      <li>
+        <a href="students.html"><i class="fa-solid fa-user-graduate"></i> Students</a>
+      </li>
+      <li>
+        <a href="faculty.html"><i class="fa-solid fa-chalkboard-user"></i> Faculty</a>
+      </li>
+      <li>
+        <a href="courses.html"><i class="fa-solid fa-book"></i> Courses</a>
+      </li>
+      <li>
+        <a href="attendance.html"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      </li>
+      <li>
+        <a href="marks.html"><i class="fa-solid fa-pen-to-square"></i> Marks</a>
+      </li>
+      <li class="active">
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+      </li>
+      <li style="margin-top: auto;">
+        <a href="index.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN WINDOW -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="toggle-btn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="user-profile">
+        <span class="avatar-chip">
+          Admin <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&h=80" alt="Admin Avatar">
+        </span>
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="container">
+      <h1 class="page-title">Reports</h1>
+
+      <!-- REPORT CONTROLS CARD -->
+      <div class="filter-card">
+        <div class="filter-grid">
+          
+          <div class="form-group">
+            <label for="reportType">Select Report</label>
+            <select id="reportType">
+              <option value="Topper List">Topper List</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="courseSelect">Select Course</label>
+            <select id="courseSelect">
+              <option value="Data Structures">Data Structures</option>
+              <option value="Database Systems">Database Systems</option>
+              <option value="Operating Systems">Operating Systems</option>
+              <option value="Computer Networks">Computer Networks</option>
+              <option value="Python Programming">Python Programming</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-generate" id="btnGenerate">Generate Report</button>
+
+        </div>
+      </div>
+
+      <!-- REPORT TABLE VISUALIZER -->
+      <div class="report-card" id="reportResultContainer" style="display: none;">
+        <div class="report-header">
+          <h3 id="reportTitle">Topper List - Data Structures</h3>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 15%">Rank</th>
+                <th style="width: 20%">ID</th>
+                <th style="width: 45%">Name</th>
+                <th style="width: 20%">Marks</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BUSINESS LOGIC: CALCULATE TOPPERS DYNAMICALLY -->
+  <script>
+    // 1. Initial Sample Seed Data for Marks (if localStorage doesn't have it)
+    const sampleMarks = [
+      { studentId: "101", course: "Data Structures", subject: "Data Structures", marks: 95, examType: "Semester" },
+      { studentId: "102", course: "Data Structures", subject: "Data Structures", marks: 92, examType: "Semester" },
+      { studentId: "103", course: "Data Structures", subject: "Data Structures", marks: 90, examType: "Semester" },
+      { studentId: "104", course: "Data Structures", subject: "Data Structures", marks: 88, examType: "Semester" },
+      { studentId: "105", course: "Data Structures", subject: "Data Structures", marks: 85, examType: "Semester" },
+      
+      { studentId: "101", course: "Database Systems", subject: "Database Systems", marks: 84, examType: "Semester" },
+      { studentId: "102", course: "Database Systems", subject: "Database Systems", marks: 96, examType: "Semester" }
+    ];
+
+    if (!localStorage.getItem('marks_records')) {
+      localStorage.setItem('marks_records', JSON.stringify(sampleMarks));
+    }
+
+    const btnGenerate = document.getElementById('btnGenerate');
+    const resultContainer = document.getElementById('reportResultContainer');
+    const reportTitle = document.getElementById('reportTitle');
+    const tableBody = document.getElementById('reportTableBody');
+
+    // 2. Report Generation Event Handler
+    btnGenerate.addEventListener('click', () => {
+      const reportType = document.getElementById('reportType').value;
+      const selectedCourse = document.getElementById('courseSelect').value;
+
+      // Pull current state structures
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      const marksRecords = JSON.parse(localStorage.getItem('marks_records')) || [];
+
+      // Filter marks by selected course
+      const courseMarks = marksRecords.filter(record => record.course === selectedCourse);
+
+      // Map student names onto the marks records
+      let calculatedList = courseMarks.map(record => {
+        const studentInfo = students.find(s => s.id === record.studentId);
+        return {
+          id: record.studentId,
+          name: studentInfo ? studentInfo.name : "Unknown Student",
+          marks: record.marks
+        };
+      });
+
+      // Sort by descending marks
+      calculatedList.sort((a, b) => b.marks - a.marks);
+
+      // Render the tables
+      tableBody.innerHTML = '';
+      reportTitle.textContent = `${reportType} - ${selectedCourse}`;
+
+      if (calculatedList.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 30px;">No mark entry records found for this course. Mark some student scores first!</td></tr>`;
+      } else {
+        calculatedList.forEach((entry, index) => {
+          const rank = index + 1;
+          let badgeClass = 'rank-other';
+          
+          if(rank === 1) badgeClass = 'rank-1';
+          else if(rank === 2) badgeClass = 'rank-2';
+          else if(rank === 3) badgeClass = 'rank-3';
+
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td><span class="badge-rank ${badgeClass}">${rank}</span></td>
+            <td><strong>${entry.id}</strong></td>
+            <td>${entry.name}</td>
+            <td><strong>${entry.marks}</strong></td>
+          `;
+          tableBody.appendChild(row);
+        });
+      }
+
+      // Display container
+      resultContainer.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
